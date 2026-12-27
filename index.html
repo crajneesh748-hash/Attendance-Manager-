@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Attendance Manager</title>
+<style>
+:root{--bg:#101216;--panel:#191d24;--panel2:#202631;--text:#f4f6fa;--muted:#9aa4b2;--green:#36c978;--red:#ff626b;--line:#303744;--blue:#7aa7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
+header{padding:22px 18px 12px;position:sticky;top:0;background:rgba(16,18,22,.96);backdrop-filter:blur(12px);z-index:4;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border:1.5px solid #d8e0eb;border-radius:50%;display:grid;place-items:center;font:28px Georgia;color:#fff}.brand h1{font-size:20px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+main{max-width:720px;margin:auto;padding:14px 14px 25px}.topstats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:5px 0 15px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:22px;margin-top:5px}
+h2{font-size:17px;margin:18px 2px 10px}.muted{color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--green);color:#062513;font-weight:700;font-size:13px}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{background:#48242a;color:#ffd9dc}.btn.small{padding:8px 10px}.subject{margin-bottom:10px}.subject-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.subject-name{font-weight:700;font-size:16px}.pct{font-size:19px;font-weight:800}.bar{height:7px;background:#303640;border-radius:20px;overflow:hidden;margin:11px 0}.bar span{display:block;height:100%;border-radius:20px;background:var(--green)}.subject-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-size:12px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.present{background:#16452d;color:#a9ffd0}.absent{background:#4b252a;color:#ffc2c6}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,28,35,.97);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:5px 12px}nav button.active{color:var(--green)}nav span{display:block;font-size:20px;margin-bottom:2px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:12px;border-radius:10px;font:inherit;margin:5px 0 12px}label{font-size:12px;color:var(--muted)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.notice{background:#1c3027;border:1px solid #28583f;color:#baf5d1;padding:11px;border-radius:11px;font-size:12px;margin:10px 0}.empty{text-align:center;padding:28px 12px;color:var(--muted)}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:var(--panel2);color:var(--muted)}.listitem{padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}.result{font-size:13px;color:var(--muted);line-height:1.5;margin-top:7px}.result b{color:var(--text)}.section{display:none}.section.active{display:block}.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;z-index:9}.modal.show{display:flex}.sheet{width:100%;max-width:720px;margin:auto;background:var(--panel);border-radius:20px 20px 0 0;padding:20px 18px 30px;max-height:90vh;overflow:auto}.sheet h2{margin:0 0 15px}.close{float:right;background:var(--panel2);color:var(--text);border:0;border-radius:8px;padding:7px 10px}
+@media(min-width:600px){main{padding-top:22px}.sheet{border-radius:20px;margin-bottom:20px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">A</div><div><h1>Attendance Manager</h1><div class="sub">Your classes. Your target. Your plan.</div></div></div></header>
+<main>
+<section id="home" class="section active">
+ <div class="topstats">
+  <div class="stat"><small>Overall attendance</small><strong id="overall">0%</strong></div>
+  <div class="stat"><small>Total classes</small><strong id="total">0</strong></div>
+  <div class="stat"><small>Target</small><strong id="targetLabel">75%</strong></div>
+ </div>
+ <div class="card"><div class="row"><div><b>Attendance target</b><div class="sub">Set your required percentage</div></div><b id="targetValue">75%</b></div><input id="target" type="range" min="50" max="100" value="75" style="padding:0;accent-color:var(--green)"><div class="row"><small class="muted">50%</small><small class="muted">100%</small></div></div>
+ <div class="row"><h2>My subjects</h2><button class="btn" onclick="openAdd()">＋ Add subject</button></div>
+ <div id="subjects"></div>
+ <div class="notice">Tip: Tap Present or Absent after each lecture. Your data stays saved on this device/browser.</div>
+</section>
+<section id="timetable" class="section">
+ <div class="row"><h2>Weekly timetable</h2><button class="btn" onclick="openTimetable()">＋ Add class</button></div>
+ <div id="schedule"></div>
+</section>
+<section id="reports" class="section">
+ <h2>Attendance report</h2><div class="card" id="reportBox"></div>
+ <h2>Backup your data</h2><div class="card"><p class="muted" style="font-size:13px">Export a backup before changing phones or clearing Safari website data.</p><div class="actions"><button class="btn" onclick="exportData()">Export backup</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"></div></div>
+</section>
+</main>
+<nav><button class="active" onclick="tab('home',this)"><span>▦</span>Subjects</button><button onclick="tab('timetable',this)"><span>▤</span>Timetable</button><button onclick="tab('reports',this)"><span>▥</span>Reports</button></nav>
+<div class="modal" id="modal"><div class="sheet"><button class="close" onclick="closeModal()">✕</button><div id="modalContent"></div></div></div>
+<script>
+const KEY='attendance-manager-iphone-v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"target":75,"subjects":[],"classes":[]}');
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(data));render()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function stats(s){let held=s.present+s.absent;return {held,pct:held?100*s.present/held:0}}
+function bunk(s){let {held}=stats(s),t=data.target/100;return Math.max(0,Math.floor((s.present/t)-held+1e-9))}
+function needed(s){let {held}=stats(s),t=data.target/100;return s.present/Math.max(t,0.01)-held<=0?Math.ceil((t*held-s.present)/Math.max(1-t,0.01)):0}
+function render(){
+ document.getElementById('target').value=data.target;document.getElementById('targetValue').textContent=data.target+'%';document.getElementById('targetLabel').textContent=data.target+'%';
+ let p=data.subjects.reduce((a,s)=>a+s.present,0),h=data.subjects.reduce((a,s)=>a+s.present+s.absent,0);
+ document.getElementById('overall').textContent=(h?(100*p/h).toFixed(1):'0')+'%';document.getElementById('total').textContent=h;
+ let box=document.getElementById('subjects');
+ box.innerHTML=data.subjects.length?data.subjects.map((s,i)=>{let x=stats(s),b=bunk(s),n=needed(s),color=x.pct>=data.target?'var(--green)':'var(--red)';return `<div class="card subject"><div class="subject-head"><div><div class="subject-name">${esc(s.name)}</div><div class="sub">${s.present} attended · ${s.absent} missed · ${x.held} held</div></div><div class="pct" style="color:${color}">${x.pct.toFixed(1)}%</div></div><div class="bar"><span style="width:${Math.min(100,x.pct)}%;background:${color}"></span></div><div class="subject-foot"><span>${b>0?`Can miss <b style="color:var(--green)">${b}</b> more`:n>0?`Need <b style="color:var(--red)">${n}</b> consecutive classes`:'On target'}</span><span class="pill">Target ${data.target}%</span></div><div class="actions"><button class="btn small present" onclick="mark(${i},1)">✓ Present</button><button class="btn small absent" onclick="mark(${i},0)">✕ Absent</button><button class="btn small secondary" onclick="editSubject(${i})">Edit</button><button class="btn small secondary" onclick="undo(${i})">Undo</button></div></div>`}).join(''):'<div class="card empty">No subjects yet.<br>Add your first subject to start tracking.</div>';
+ document.getElementById('schedule').innerHTML=data.classes.length?['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(day=>{let a=data.classes.filter(c=>c.day===day).sort((x,y)=>x.time.localeCompare(y.time));return a.length?`<div class="card"><b>${day}</b>${a.map(c=>`<div class="listitem"><div class="row"><b>${esc(c.subject)}</b><span class="pill">${esc(c.time)}</span></div><div class="sub">${esc(c.room||'')}</div></div>`).join('')}</div>`:''}).join(''):'<div class="card empty">No timetable entries yet.</div>';
+ document.getElementById('reportBox').innerHTML=data.subjects.length?`<div class="listitem row"><span>Overall attendance</span><b>${h?(100*p/h).toFixed(1):0}%</b></div>`+data.subjects.map(s=>{let x=stats(s);return `<div class="listitem"><div class="row"><b>${esc(s.name)}</b><b>${x.pct.toFixed(1)}%</b></div><div class="result">${s.present} present of ${x.held} total · ${bunk(s)} safe bunk(s) at ${data.target}% target</div></div>`}).join(''):'Add subjects to see your report.';
+}
+function tab(id,el){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));el.classList.add('active');}
+function openModal(content){document.getElementById('modalContent').innerHTML=content;document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function openAdd(){openModal(`<h2>Add subject</h2><label>Subject name</label><input id="newName" placeholder="e.g. Medicine"><label>Classes already attended</label><input id="newP" type="number" min="0" value="0"><label>Classes already missed</label><input id="newA" type="number" min="0" value="0"><button class="btn" onclick="addSubject()">Save subject</button>`)}
+function addSubject(){let name=document.getElementById('newName').value.trim();if(!name)return alert('Enter a subject name');data.subjects.push({name,present:Math.max(0,+document.getElementById('newP').value||0),absent:Math.max(0,+document.getElementById('newA').value||0)});closeModal();save()}
+function mark(i,p){data.subjects[i][p?'present':'absent']++;save()}
+function undo(i){let s=data.subjects[i];if(s.present)s.present--;else if(s.absent)s.absent--;save()}
+function editSubject(i){let s=data.subjects[i];openModal(`<h2>Edit subject</h2><label>Subject name</label><input id="eName" value="${esc(s.name)}"><div class="formgrid"><div><label>Present</label><input id="eP" type="number" min="0" value="${s.present}"></div><div><label>Absent</label><input id="eA" type="number" min="0" value="${s.absent}"></div></div><div class="actions"><button class="btn" onclick="updateSubject(${i})">Save changes</button><button class="btn danger" onclick="deleteSubject(${i})">Delete subject</button></div>`)}
+function updateSubject(i){let s=data.subjects[i];s.name=document.getElementById('eName').value.trim()||s.name;s.present=Math.max(0,+document.getElementById('eP').value||0);s.absent=Math.max(0,+document.getElementById('eA').value||0);closeModal();save()}
+function deleteSubject(i){if(confirm('Delete this subject and its attendance?')){data.subjects.splice(i,1);closeModal();save()}}
+function openTimetable(){let opts=data.subjects.map(s=>`<option>${esc(s.name)}</option>`).join('');openModal(`<h2>Add timetable class</h2><label>Subject</label><select id="cSubject">${opts||'<option>Other</option>'}</select><label>Day</label><select id="cDay">${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(d=>`<option>${d}</option>`).join('')}</select><label>Time</label><input id="cTime" type="time" value="09:00"><label>Room / location (optional)</label><input id="cRoom" placeholder="e.g. Lecture hall 2"><button class="btn" onclick="addClass()">Save class</button>`)}
+function addClass(){data.classes.push({subject:document.getElementById('cSubject').value,day:document.getElementById('cDay').value,time:document.getElementById('cTime').value,room:document.getElementById('cRoom').value});closeModal();save()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='attendance-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.subjects)||!Array.isArray(d.classes))throw 0;data=d;save();alert('Backup imported')}catch{alert('Invalid backup file')}};r.readAsText(f)}
+document.getElementById('target').addEventListener('input',e=>{data.target=+e.target.value;save()});
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>
